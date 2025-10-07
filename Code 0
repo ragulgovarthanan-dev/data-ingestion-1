@@ -1,0 +1,46 @@
+import pandas as pd
+from sklearn.impute import SimpleImputer
+
+# 1. Data Ingestion
+def load_data(file_path):
+    df = pd.read_csv(file_path)
+    print("Shape:", df.shape)
+    print("Basic stats:\n", df.describe(include='all'))
+    print("Info:\n")
+    print(df.info())
+    return df
+
+# 2. Deduplication
+def deduplicate(df):
+    print("Duplicates before:", df.duplicated().sum())
+    df = df.drop_duplicates()
+    print("Duplicates after:", df.duplicated().sum())
+    return df
+
+# 3. Column Management
+def manage_columns(df, drop_cols=None, rename_dict=None, col_order=None):
+    if drop_cols:
+        df = df.drop(columns=drop_cols)
+    if rename_dict:
+        df = df.rename(columns=rename_dict)
+    if col_order:
+        df = df[col_order]
+    return df
+
+# 4. Missing Value Handling
+def handle_missing(df, strategy="mean"):
+    print("Missing values per column:\n", df.isna().sum())
+    if strategy == "drop":
+        df = df.dropna()
+    else:
+        imputer = SimpleImputer(strategy=strategy)
+        df[df.columns] = imputer.fit_transform(df)
+    return df
+
+# Example usage (replace 'yourfile.csv' with your dataset)
+if __name__ == "__main__":
+    df = load_data("yourfile.csv")
+    df = deduplicate(df)
+    df = manage_columns(df, drop_cols=['irrelevant_column'], rename_dict={'old_name': 'new_name'})
+    df = handle_missing(df, strategy="mean")
+    print("Cleaned DataFrame:\n", df.head())
